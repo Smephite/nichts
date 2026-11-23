@@ -15,11 +15,22 @@
   services.qemuGuest.enable = true;
   services.fstrim.enable = true;
 
+  # The TrueNAS share maps all access to its own attic user, so these only
+  # pin the IDs c3 already assigned.
   users.users.atticd = {
     isSystemUser = true;
+    uid = 994;
     group = "atticd";
   };
-  users.groups.atticd = {};
+  users.groups.atticd.gid = 992;
+
+  # NAR chunks live on the TrueNAS; the SQLite db stays local (no SQLite over NFS).
+  boot.supportedFilesystems = ["nfs"];
+  fileSystems."/mnt/nas/attic" = {
+    device = "10.32.0.2:/mnt/main/attic";
+    fsType = "nfs";
+    options = ["nfsvers=4.2" "_netdev" "noatime"];
+  };
 
   age.secrets.attic-credentials = {
     file = self + "/secrets/attic.c3.age";
@@ -34,10 +45,14 @@
 
   virtualisation.docker.enable = true;
 
-  systemd.services.atticd.serviceConfig = {
-    DynamicUser = lib.mkForce false;
-    User = "atticd";
-    Group = "atticd";
+  systemd.services.atticd = {
+    # Never fall back to writing chunks onto the small root disk.
+    unitConfig.RequiresMountsFor = ["/mnt/nas/attic"];
+    serviceConfig = {
+      DynamicUser = lib.mkForce false;
+      User = "atticd";
+      Group = "atticd";
+    };
   };
 
   services = {
@@ -58,12 +73,12 @@
 
         storage = {
           type = "local";
-          path = "/var/lib/atticd/storage";
+          path = "/mnt/nas/attic/storage";
         };
 
         garbage-collection = {
           interval = "12 hours";
-          default-retention-period = "90 days";
+          default-retention-period = "30 days";
         };
       };
     };
@@ -104,6 +119,16 @@
     hostName = "c3";
     domain = "aurora.core.kai.run";
     useDHCP = lib.mkDefault true;
+    # Storage network to the TrueNAS (10.32.0.0/24). No gateway: only the subnet itself is reached.
+    interfaces.ens19 = {
+      useDHCP = false;
+      ipv4.addresses = [
+        {
+          address = "10.32.0.9";
+          prefixLength = 24;
+        }
+      ];
+    };
   };
 
   system.stateVersion = "25.05";
