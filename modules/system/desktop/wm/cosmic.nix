@@ -79,10 +79,10 @@ in {
     programs.ssh.startAgent = lib.mkForce false;
 
     services.gnome.gnome-keyring.enable = true;
-    security.pam.services.greetd = {
-      enableGnomeKeyring = true;
-      fprintAuth = true;
-    };
+    security.pam.services.cosmic-greeter.enableGnomeKeyring = true;
+    security.pam.services.greetd.enableGnomeKeyring = true;
+    # greetd substacks login; a password (not fingerprint) is needed to unlock the keyring
+    security.pam.services.login.fprintAuth = false;
     #    boot.blacklistedKernelModules = [ "simpledrm" ];
 
     home-manager = {
