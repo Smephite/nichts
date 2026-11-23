@@ -134,22 +134,42 @@
   };
 
   networking.firewall.allowedTCPPorts = [11974 5173];
+  networking.firewall.interfaces.nylon.allowedTCPPorts = [31415 2222];
 
   modules = {
     services.caddy.enable = true;
+    # Public at git.kai.run through starhaven's Caddy; HTTP (31415) and the
+    # built-in git SSH server (2222) are only reachable over nylon.
     services.forgejo = {
       enable = true;
-      rootUrl = "http://c3.wol.int.kai.run:31415/";
-      openFirewall = true;
+      rootUrl = "https://git.kai.run/";
       requireSignin = true;
       defaultPrivate = true;
       minRsaSize = 2047;
       lfs.enable = true;
+      # Registration only through kanidm (OIDC auto-registration).
+      allowSignups = true;
+      settings = {
+        server = {
+          DOMAIN = "git.kai.run";
+          SSH_DOMAIN = "git.kai.run";
+          START_SSH_SERVER = true;
+          BUILTIN_SSH_SERVER_USER = "git";
+          SSH_PORT = 2222;
+          SSH_LISTEN_PORT = 2222;
+        };
+        service.ALLOW_ONLY_EXTERNAL_REGISTRATION = true;
+        oauth2_client = {
+          ENABLE_AUTO_REGISTRATION = true;
+          USERNAME = "preferred_username";
+          ACCOUNT_LINKING = "auto";
+        };
+      };
     };
     services.forgejo-runner = {
       enable = true;
       name = "c3.wol.int.kai.run";
-      url = "http://c3.wol.int.kai.run:31415/";
+      url = "http://127.0.0.1:31415/";
       uuid = "4f1a753e-c9e5-48c2-ad4d-4739891ac46c";
       tokenFile = config.age.secrets.forgejo-runner-token.path;
     };
