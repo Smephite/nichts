@@ -23,11 +23,16 @@ in {
       description = "Base URL of the Forgejo instance to register against.";
     };
 
+    uuid = mkOption {
+      type = types.str;
+      description = "UUID of the already registered runner (`uuid` in its `.runner` file).";
+    };
+
     tokenFile = mkOption {
       type = types.path;
       description = ''
-        Path to an environment file containing the registration token as
-        `TOKEN=<value>`. Consumed once during runner registration.
+        Path to a file containing only the runner token (`token` in its
+        `.runner` file). Registration tokens are no longer supported.
       '';
     };
 
@@ -44,11 +49,17 @@ in {
   };
 
   config = mkIf cfg.enable {
-    services.gitea-actions-runner = {
+    services.forgejo-runner = {
       package = cfg.package;
       instances.${cfg.name} = {
         enable = true;
-        inherit (cfg) name url tokenFile labels;
+        settings = {
+          runner.labels = cfg.labels;
+          server.connections.default = {
+            inherit (cfg) url uuid;
+          };
+        };
+        secrets.server.connections.default.token_url = cfg.tokenFile;
         hostPackages = with pkgs; [
           bash
           coreutils

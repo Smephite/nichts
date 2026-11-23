@@ -86,6 +86,7 @@
       enable = true;
       name = "c3.wol.int.kai.run";
       url = "http://c3.wol.int.kai.run:31415/";
+      uuid = "4f1a753e-c9e5-48c2-ad4d-4739891ac46c";
       tokenFile = config.age.secrets.forgejo-runner-token.path;
     };
     other.home-manager.enable = true;
