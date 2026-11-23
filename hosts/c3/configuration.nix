@@ -150,7 +150,13 @@
       # Registration only through kanidm (OIDC auto-registration).
       allowSignups = true;
       settings = {
+        DEFAULT = {
+          APP_NAME = "Kai's Git";
+          APP_SLOGAN = "";
+        };
         server = {
+          # Everything needs sign-in anyway; skip the marketing home page.
+          LANDING_PAGE = "login";
           DOMAIN = "git.kai.run";
           SSH_DOMAIN = "git.kai.run";
           START_SSH_SERVER = true;
