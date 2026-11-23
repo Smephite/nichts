@@ -15,21 +15,70 @@
   services.qemuGuest.enable = true;
   services.fstrim.enable = true;
 
-  # The TrueNAS share maps all access to its own attic user, so these only
-  # pin the IDs c3 already assigned.
+  # TrueNAS shares (no mapall, root squashed) check the numeric IDs c3 sends.
+  # Each share's top directory is 1017:1025 mode 2770, so services get in
+  # through the c3 group (1025 on the NAS) and own the files they create.
+  # UIDs are pinned because files on the NAS carry them.
+  users.groups.nas.gid = 1025;
   users.users.atticd = {
     isSystemUser = true;
     uid = 994;
     group = "atticd";
+    extraGroups = ["nas"];
   };
   users.groups.atticd.gid = 992;
+  users.users.forgejo = {
+    uid = 993;
+    extraGroups = ["nas"];
+  };
+  users.groups.forgejo.gid = 991;
+  # Browse and restore from the shares without sudo (root is squashed there).
+  users.users.${config.modules.system.username}.extraGroups = ["nas"];
 
   # NAR chunks live on the TrueNAS; the SQLite db stays local (no SQLite over NFS).
   boot.supportedFilesystems = ["nfs"];
-  fileSystems."/mnt/nas/attic" = {
-    device = "10.32.0.2:/mnt/main/attic";
-    fsType = "nfs";
-    options = ["nfsvers=4.2" "_netdev" "noatime"];
+  fileSystems = let
+    nas = path: {
+      device = "10.32.0.2:/mnt/main/${path}";
+      fsType = "nfs";
+      options = ["nfsvers=4.2" "_netdev" "noatime"];
+    };
+  in {
+    "/mnt/nas/attic" = nas "attic";
+    "/mnt/nas/backup" = nas "backup/c3";
+  };
+
+  # Consistent dump (repos, DB, LFS, config) every 3h. forgejo dump does not
+  # rotate: keep everything for 2 days, then the last dump of each day for 30.
+  services.forgejo.dump = {
+    enable = true;
+    interval = "00/3:00";
+    backupDir = "/mnt/nas/backup/forgejo";
+    type = "tar.zst";
+  };
+  systemd.services.forgejo-dump = {
+    unitConfig.RequiresMountsFor = ["/mnt/nas/backup"];
+    # backupDir is created once by hand: it is the unit's WorkingDirectory, so
+    # an ExecStartPre could not create it, and tmpfiles runs before the mount.
+    serviceConfig.ExecStartPost = let
+      prune = pkgs.writeShellScript "forgejo-dump-prune" ''
+        set -eu
+        PATH=${lib.makeBinPath [pkgs.coreutils]}
+        now=$(date +%s)
+        declare -A kept
+        # Newest first, so the dump kept for a day is its last one. The time
+        # comes from the name (forgejo-dump-<unix>.tar.zst), not the mtime.
+        for f in $(ls -1 forgejo-dump-*.tar.zst 2>/dev/null | sort -r); do
+          ts=''${f#forgejo-dump-}
+          ts=''${ts%%.*}
+          age=$((now - ts))
+          if [ "$age" -lt $((2 * 86400)) ]; then continue; fi
+          if [ "$age" -gt $((30 * 86400)) ]; then rm -- "$f"; continue; fi
+          day=$(date -d "@$ts" +%F)
+          if [ -n "''${kept[$day]:-}" ]; then rm -- "$f"; else kept[$day]=1; fi
+        done
+      '';
+    in "${prune}";
   };
 
   age.secrets.attic-credentials = {
