@@ -17,10 +17,10 @@ with lib; let
   hostname = config.networking.hostName;
   caddyPkg = pkgs.caddy.withPlugins {
     plugins = ["github.com/caddy-dns/cloudflare@v0.2.4"];
-    # Vendor hash for caddy 2.11.7 + cloudflare@v0.2.4.
+    # Vendor hash for caddy 2.11.9 + cloudflare@v0.2.4.
     # Regenerate after a caddy or plugin bump: set this to a wrong value,
     # build, and copy the "got:" hash from the mismatch error.
-    hash = "sha256-xRJ5evsAJ2akg47j3Bt6YDXJOgX88B/rKNP50KSVyNY=";
+    hash = "sha256-QSiwKqKvSxhksWBF4/MlBOpyXba5xOQ2sRwA0R7399E=";
   };
   wrapperConfig = pkgs.writeText "caddy-wrapper.conf" ''
     {
