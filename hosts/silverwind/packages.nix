@@ -14,5 +14,6 @@
     poppler-utils
 
     zotero-mcp
+    tigervnc # vncviewer
   ];
 }

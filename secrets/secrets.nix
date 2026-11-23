@@ -138,6 +138,12 @@ in
       armor = false;
     };
 
+    # VNC tunnel target (VNC_REMOTE, VNC_SOCKET), see hosts/silverwind/vnc.nix
+    "vnc-tunnel.age" = {
+      publicKeys = [keys.host-silverwind] ++ masterKeys;
+      armor = false;
+    };
+
     "github-ro.age" = {
       publicKeys = allKeys;
       armor = false;
