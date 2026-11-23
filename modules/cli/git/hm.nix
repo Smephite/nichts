@@ -31,6 +31,10 @@ in {
           fetch.fsckobjects = true;
           receive.fsckobjects = true;
           pull.rebase = cfg.pullRebase;
+          credential."https://git.overleaf.com" = {
+            helper = "store";
+            username = "git";
+          };
         }
         // optionalAttrs (cfg.signing.key != null && cfg.signing.allowedKeys != []) {
           gpg.ssh.allowedSignersFile = "${allowedSignersFile}";
