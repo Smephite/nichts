@@ -38,7 +38,7 @@ in {
         ["crowdsecurity/linux"] # sshd parsers/scenarios + private-range whitelist
         ++ optionals caddy.enable ["crowdsecurity/caddy" "crowdsecurity/http-cve"];
 
-      localConfig = {
+      settings = {
         acquisitions =
           [
             {
@@ -87,14 +87,15 @@ in {
             on_success = "break";
           }
         ];
-      };
 
-      settings = {
-        # The local API is what the bouncer polls; off by default in the module.
-        general.api.server.enable = true;
-        lapi.credentialsFile = "${stateDir}/local_api_credentials.yaml";
-        # Registered on first start; enables the community blocklist.
-        capi.credentialsFile = "${stateDir}/online_api_credentials.yaml";
+        config = {
+          # The module's default is /var/lib/crowdsec/data; the DB (bans,
+          # machine and bouncer registrations), credentials and hub already
+          # live here. The local API credentials default to this directory too.
+          config_paths.data_dir = stateDir;
+          # Registered on first start; enables the community blocklist.
+          api.server.online_client.credentials_path = "${stateDir}/online_api_credentials.yaml";
+        };
 
         # app.crowdsec.net. Enrol once by hand: `sudo cscli console enroll <key>`.
         # Not via console.tokenFile: the module only enrols when that file is
@@ -112,29 +113,6 @@ in {
     # Caddy writes its access log 0640 caddy:caddy (see the log block in the
     # Caddy services secret).
     users.users.crowdsec.extraGroups = optional caddy.enable "caddy";
-
-    # Two nixpkgs module bugs (crowdsec 1.8.1), both hit on first start:
-    #
-    # The bouncer-register unit has StateDirectory=crowdsec with DynamicUser,
-    # so systemd moves /var/lib/crowdsec to /var/lib/private and hands it to a
-    # transient UID; crowdsec itself then cannot write its state. The static
-    # crowdsec user exists anyway, so run every unit as that user.
-    #
-    # The setup script runs `cscli machines add` before `capi register`, and
-    # the former already fails if the CAPI credentials file is missing.
-    # An empty file is enough; register fills it in.
-    systemd.services = genAttrs ["crowdsec" "crowdsec-update-hub" "crowdsec-firewall-bouncer-register"] (_: {
-      serviceConfig.DynamicUser = mkForce false;
-    });
-    systemd.tmpfiles.rules = [
-      "f ${config.services.crowdsec.settings.capi.credentialsFile} 0600 crowdsec crowdsec -"
-    ];
-    #
-    # The bouncer-register script calls cscli without -c, so cscli falls back
-    # to /etc/crowdsec/config.yaml, which the module never writes. Same content
-    # as the config the module passes everywhere else.
-    environment.etc."crowdsec/config.yaml".source =
-      (pkgs.formats.yaml {}).generate "crowdsec.yaml" config.services.crowdsec.settings.general;
 
     services.crowdsec-firewall-bouncer.enable = true;
   };
