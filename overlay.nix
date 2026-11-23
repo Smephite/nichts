@@ -8,10 +8,13 @@
   add_zed = final: prev: {
     zed-editor = inputs.zed.packages.${prev.stdenv.hostPlatform.system}.default;
   };
-  add_llm_agents = final: prev: let
-    agents = (inputs.llm-agents.overlays.shared-nixpkgs final prev).llm-agents;
-  in {
-    inherit (agents) claude-code claude-desktop herdr;
+  add_llm_agents = final: prev: {
+    inherit
+      (inputs.llm-agents.packages.${prev.stdenv.hostPlatform.system})
+      claude-code
+      claude-desktop
+      herdr
+      ;
   };
   add_local_pkgs = final: prev:
     import ./pkgs {

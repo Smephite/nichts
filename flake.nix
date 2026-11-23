@@ -59,7 +59,6 @@
 
     llm-agents = {
       url = "github:numtide/llm-agents.nix";
-      inputs.nixpkgs.follows = "nixpkgs";
     };
     nichts-unfree = {
       url = "git+ssh://git@github.com/Smephite/nichts-unfree";
