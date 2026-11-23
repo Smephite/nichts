@@ -132,6 +132,12 @@ in
       armor = false;
     };
 
+    # AMP SFTP relay target (AMP_UPSTREAM), see hosts/starhaven/amp-sftp.nix
+    "amp-sftp.age" = {
+      publicKeys = [keys.host-starhaven] ++ masterKeys;
+      armor = false;
+    };
+
     "github-ro.age" = {
       publicKeys = allKeys;
       armor = false;
