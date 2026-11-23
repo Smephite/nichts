@@ -73,8 +73,6 @@ in {
     rustc
     rust-analyzer
     clippy
-    radicle-desktop
-    radicle-tui
     nil
     zed-editor
 

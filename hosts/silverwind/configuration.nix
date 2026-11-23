@@ -4,11 +4,6 @@
   pkgs,
   ...
 }: {
-  # TODO: Fix for real
-  nixpkgs.config.permittedInsecurePackages = [
-    "gradle-7.6.6"
-  ];
-
   # framework specific for BIOS updates
   services.fwupd.enable = true;
 
