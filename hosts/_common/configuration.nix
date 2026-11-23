@@ -25,7 +25,7 @@
   # which also runs the server, can override it with the
   # secret-provisioning build.
   services.kanidm = {
-    package = lib.mkDefault pkgs.kanidm_1_11;
+    package = lib.mkDefault pkgs.kanidm_1_12;
     client.enable = true;
     client.settings.uri = "https://idm.kai.run";
   };

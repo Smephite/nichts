@@ -56,7 +56,7 @@ in {
 
     package = mkOption {
       type = types.package;
-      default = pkgs.kanidmWithSecretProvisioning_1_11;
+      default = pkgs.kanidmWithSecretProvisioning_1_12;
       description = ''
         The secret-provisioning variant is required for provision.enable with
         an admin password or oauth2 basicSecretFile.

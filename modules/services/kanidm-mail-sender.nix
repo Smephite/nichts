@@ -37,7 +37,7 @@ in {
 
     package = mkOption {
       type = types.package;
-      default = pkgs.kanidm_1_11;
+      default = pkgs.kanidm_1_12;
       description = "Must match the kanidm server version.";
     };
   };
