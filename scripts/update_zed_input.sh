@@ -34,7 +34,7 @@ echo "Using GitHub token: ${GITHUB_TOKEN:0:4}... (truncated)"
 
 echo "Fetching latest successful $WORKFLOW_FILE run for $REPO..."
 RUNS_RESPONSE=$(curl -s -H "Authorization: token $GITHUB_TOKEN" \
-    "https://api.github.com/repos/$REPO/actions/workflows/$WORKFLOW_FILE/runs?status=success&event=push&per_page=1")
+    "https://api.github.com/repos/$REPO/actions/workflows/$WORKFLOW_FILE/runs?status=success&branch=main&per_page=1")
 
 if ! echo "$RUNS_RESPONSE" | jq -e '.workflow_runs[0].head_sha' >/dev/null 2>&1; then
     echo "Error: Unexpected API response when fetching workflow runs. Raw response:"
