@@ -11,6 +11,10 @@
   # /boot is 105 MB and a kernel + initrd is ~44 MB: two generations with
   # different kernels fit, three do not (a kernel bump then fails mid-switch).
   boot.loader.grub.configurationLimit = 2;
+  # grub-install also copies every locale (~6 MB) on each GRUB update, which
+  # no longer fits next to two kernel sets. Nobody reads this console's menu
+  # translations.
+  boot.loader.grub.extraGrubInstallArgs = ["--locales="];
 
   boot.initrd.availableKernelModules = [
     "ata_piix"
