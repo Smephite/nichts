@@ -79,6 +79,7 @@ in {
     claude-code
     claude-desktop
     herdr
+    herdr-desktop
 
     gh
     glab
