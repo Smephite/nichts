@@ -5,7 +5,8 @@
   self,
   ...
 }:
-with lib; let
+with lib;
+let
   cfg = config.modules.system.nichtsUnfree;
 
   secretName = "github-unfree-deploy";
@@ -54,7 +55,7 @@ in {
 
       programs.ssh = {
         extraConfig = ''
-          Match user root host github.com
+          Match localuser root host github.com
             IdentityFile ${config.age.secrets.${secretName}.path}
             IdentitiesOnly yes
         '';
