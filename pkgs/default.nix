@@ -18,6 +18,7 @@
       pyzotero = pkgs.pyzotero;
       inherit withSemantic withPdf withScite;
     };
+  cosmic-applet-db-ice = pkgs.callPackage ./cosmic-applet-db-ice {};
   enterNixHome = pkgs.callPackage ./enterNixHome {
     hmActivation = self.homeConfigurations.ethz.activationPackage;
   };

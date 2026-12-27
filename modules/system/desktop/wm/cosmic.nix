@@ -65,6 +65,7 @@ in {
 
     environment.systemPackages = with pkgs; [
       cosmic-session
+      cosmic-applet-db-ice # own panel applet (pkgs/cosmic-applet-db-ice)
     ];
 
     xdg.portal = {
