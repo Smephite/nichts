@@ -10,6 +10,7 @@
     ./wireguard.nix
     ./amp-sftp.nix
     ./git-ssh.nix
+    ./backup.nix
   ];
 
   age.secrets.nylon_key.file = self + "/secrets/nylon." + config.networking.hostName + ".age";
