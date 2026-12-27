@@ -41,11 +41,35 @@
     nas = path: {
       device = "10.32.0.2:/mnt/main/${path}";
       fsType = "nfs";
-      options = ["nfsvers=4.2" "_netdev" "noatime"];
+      options = ["nfsvers=4.2" "_netdev" "noatime" "x-systemd.automount" "x-systemd.mount-timeout=60"];
     };
   in {
     "/mnt/nas/attic" = nas "attic";
     "/mnt/nas/backup" = nas "backup/c3";
+  };
+
+  # Mounts go stale on a TrueNAS reboot and never recover. Relies on
+  # x-systemd.automount to remount after the umount.
+  systemd.services.nas-mount-watchdog = {
+    description = "Remount stale NAS shares";
+    serviceConfig.Type = "oneshot";
+    path = [pkgs.coreutils pkgs.util-linux];
+    script = ''
+      for m in /mnt/nas/attic /mnt/nas/backup; do
+        if ! timeout 20 stat -f "$m" >/dev/null 2>&1; then
+          echo "$m unreadable, remounting"
+          umount -l "$m" || true
+          timeout 60 stat -f "$m" >/dev/null && echo "$m back" || echo "$m still unreadable"
+        fi
+      done
+    '';
+  };
+  systemd.timers.nas-mount-watchdog = {
+    wantedBy = ["timers.target"];
+    timerConfig = {
+      OnBootSec = "2min";
+      OnUnitActiveSec = "1min";
+    };
   };
 
   # Consistent dump (repos, DB, LFS, config) every 3h. forgejo dump does not
