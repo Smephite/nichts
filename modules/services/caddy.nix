@@ -20,7 +20,7 @@ with lib; let
     # Vendor hash for caddy 2.11.9 + cloudflare@v0.2.4.
     # Regenerate after a caddy or plugin bump: set this to a wrong value,
     # build, and copy the "got:" hash from the mismatch error.
-    hash = "sha256-QSiwKqKvSxhksWBF4/MlBOpyXba5xOQ2sRwA0R7399E=";
+    hash = "sha256-rpvV/CHi6aqTqJbMtoSDuOUIENkhOdXwbOiXtOkJEmw=";
   };
   wrapperConfig = pkgs.writeText "caddy-wrapper.conf" ''
     {
