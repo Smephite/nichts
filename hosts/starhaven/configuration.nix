@@ -129,6 +129,19 @@
     other.home-manager.enable = true;
   };
 
+  # Nix queries a narinfo for every store path; misses are 404s that trip
+  # http-crawl-non_statics. The cache requires auth anyway.
+  services.crowdsec.settings.parsers.s02Enrich = [
+    {
+      name = "nichts/attic-narinfo";
+      description = "Ignore narinfo lookups on the binary cache";
+      whitelist = {
+        reason = "nix narinfo lookup";
+        expression = ["evt.Meta.target_fqdn == 'cache.kai.run' && evt.Meta.http_path endsWith '.narinfo'"];
+      };
+    }
+  ];
+
   networking = {
     hostName = "starhaven";
     domain = "core.kai.run";
