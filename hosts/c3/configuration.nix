@@ -162,6 +162,11 @@
 
   modules = {
     services.caddy.enable = true;
+    services.intServices = {
+      enable = true;
+      address = "192.168.32.161";
+      interface = "ens18";
+    };
     # Public at git.kai.run through starhaven's Caddy; HTTP (31415) and the
     # built-in git SSH server (2222) are only reachable over nylon.
     services.forgejo = {

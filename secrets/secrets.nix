@@ -25,6 +25,10 @@ in
       publicKeys = [keys.host-c3] ++ masterKeys;
       armor = false;
     };
+    "int-services.age" = {
+      publicKeys = [keys.host-c3] ++ masterKeys;
+      armor = false;
+    };
     "caddy/env.age" = {
       publicKeys = [keys.host-starhaven keys.host-c3] ++ masterKeys;
       armor = false;

@@ -10,6 +10,7 @@
     ./docker.nix
     ./forgejo.nix
     ./forgejo-runner.nix
+    ./int-services.nix
     ./pipewire.nix
     ./ssh-notify.nix
     ./sshfs-mount.nix
