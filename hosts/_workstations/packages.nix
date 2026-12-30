@@ -80,6 +80,8 @@ in {
     claude-desktop
     herdr
     herdr-desktop
+    # SSH logins from the Herdr mobile app need hc on PATH.
+    herdr-core
 
     gh
     glab
