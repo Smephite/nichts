@@ -1,0 +1,5 @@
+[[language]]
+name = "nix"
+language-servers = ["nil"]
+formatter = { command = "alejandra", args = ["-q"] }
+auto-format = true
