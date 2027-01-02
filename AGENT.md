@@ -2,6 +2,17 @@
 
 Personal NixOS configuration flake.
 
+## Comments
+
+This rule applies to every file in this repo: Nix, shell, Caddyfiles, and the agenix plaintext in `secrets/plain/`.
+
+- Write a comment only for an engineering decision: a reason or a constraint ("X, because Y").
+- Do not describe what the code does. Do not repeat the change or name the obvious.
+- Write full sentences in ASD-STE100 (Simplified Technical English).
+- Use as few comments as possible.
+- For a function or script, document the arguments, the state before and after, and the return value.
+- Before you finish, check each comment that you added against this rule.
+
 ## `flake.nix`
 
 Entry point. Defines all inputs (nixpkgs, home-manager, agenix, lanzaboote, plasma-manager, etc.) and builds host configurations from `./hosts`.
