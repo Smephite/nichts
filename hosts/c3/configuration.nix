@@ -149,6 +149,19 @@
           path = "/mnt/nas/attic/storage";
         };
 
+        # Each chunk is one new file on the NAS. One file create over NFS
+        # waits approximately 35 ms for the HDDs. Large chunks thus give fewer
+        # creates. This is more important than the better deduplication of
+        # small chunks.
+        chunking = let
+          mib = 1024 * 1024;
+        in {
+          nar-size-threshold = 8 * mib;
+          min-size = 2 * mib;
+          avg-size = 8 * mib;
+          max-size = 32 * mib;
+        };
+
         garbage-collection = {
           interval = "12 hours";
           default-retention-period = "30 days";
