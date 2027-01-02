@@ -345,11 +345,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1789346921,
-        "narHash": "sha256-Qn7CJUPLZdI0vYKvfkvTN/IZwFV1grhMvR5JCGyBR58=",
+        "lastModified": 1798901421,
+        "narHash": "sha256-TIOhJ3xVDeb+A8F+SHXiLZdhmclpk4vrE2G41hsaaeA=",
         "ref": "refs/heads/main",
-        "rev": "9e2559f71359b164d1d86ebf52438c104417d892",
-        "revCount": 2,
+        "rev": "8f933bc31e299089162f1028b4147e474f42edb1",
+        "revCount": 7,
         "type": "git",
         "url": "ssh://git@github.com/Smephite/nichts-unfree"
       },
